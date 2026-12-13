@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -9,8 +9,6 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -102,13 +100,11 @@ public partial class MainWindow : Window
         ParseArguments();
 
         PreviewHost.ModelPath = File.Exists(_model) ? _model : "";
-        PreviewHost.Visibility = Visibility.Hidden;
 
         PreviewHost.EngineCreated += OnEngineCreated;
 
         PreviewHost.EngineError += ShowError;
 
-        BackgroundCard.AllowDrop = true;
         BackgroundCard.Drop += BackgroundCard_Drop;
         BackgroundCard.DragOver += (s, e) =>
         {
@@ -555,7 +551,7 @@ public partial class MainWindow : Window
 
     private void ChooseCubismModelClick(object sender, RoutedEventArgs e)
     {
-        var dialog = new Microsoft.Win32.OpenFileDialog
+        var dialog = new OpenFileDialog
         {
             Title = "Choose Live2D Cubism model",
             Filter = "Live2D model settings|*.model3.json|Live2D model data|*.moc3",
@@ -828,8 +824,6 @@ public partial class MainWindow : Window
 
         var prepared = dialog.FileName;
 
-        if (prepared is null) return;
-
         PreviewHost.SetPath(video ? 2 : 1, prepared);
         UpdateBackgroundCard(prepared, video);
 
@@ -874,10 +868,6 @@ public partial class MainWindow : Window
             }
         }
         catch { }
-
-        var defaultBmp = Path.Combine(AppContext.BaseDirectory, "assets", "background.bmp");
-        if (File.Exists(defaultBmp) && !_savedBackgrounds.Contains(defaultBmp))
-            _savedBackgrounds.Add(defaultBmp);
 
         if (!string.IsNullOrEmpty(_initialBackground) && File.Exists(_initialBackground) && !_savedBackgrounds.Contains(_initialBackground))
             _savedBackgrounds.Insert(0, _initialBackground);
@@ -933,7 +923,7 @@ public partial class MainWindow : Window
         catch { return ""; }
     }
 
-    private ImageSource? GetVideoThumbnail(string videoPath, Action<ImageSource>? onLoaded = null)
+    private ImageSource? GetVideoThumbnail(string videoPath)
     {
         if (string.IsNullOrWhiteSpace(videoPath) || !File.Exists(videoPath)) return null;
 
@@ -960,11 +950,11 @@ public partial class MainWindow : Window
         if (_pendingThumbnails.Contains(videoPath)) return null;
         _pendingThumbnails.Add(videoPath);
 
-        ExtractVideoThumbnailAsync(videoPath, diskPath, onLoaded);
+        ExtractVideoThumbnailAsync(videoPath, diskPath);
         return null;
     }
 
-    private void ExtractVideoThumbnailAsync(string videoPath, string diskPath, Action<ImageSource>? onLoaded)
+    private void ExtractVideoThumbnailAsync(string videoPath, string diskPath)
     {
         Dispatcher.InvokeAsync(async () =>
         {
@@ -1037,7 +1027,6 @@ public partial class MainWindow : Window
                 if (result is not null)
                 {
                     _thumbnailCache[videoPath] = result;
-                    onLoaded?.Invoke(result);
                     RenderBackgroundGallery();
                     if (_currentBackgroundPath == videoPath)
                     {
@@ -1220,10 +1209,7 @@ public partial class MainWindow : Window
         if (BackgroundStatusLabel is not null)
             BackgroundStatusLabel.Text = path.Length > 0 ? (video ? "Video active" : "Image active") : "Default / None";
         if (RemoveBackgroundBtn is not null)
-        {
             RemoveBackgroundBtn.IsEnabled = path.Length > 0;
-            RemoveBackgroundBtn.Opacity = path.Length > 0 ? 1.0 : 0.4;
-        }
         if (path.Length > 0)
         {
             if (!video)
@@ -1243,13 +1229,7 @@ public partial class MainWindow : Window
             }
             else
             {
-                var thumb = GetVideoThumbnail(path, loaded =>
-                {
-                    if (_currentBackgroundPath == path)
-                    {
-                        BackgroundThumbnail.Source = loaded;
-                    }
-                });
+                var thumb = GetVideoThumbnail(path);
                 if (thumb is not null)
                 {
                     BackgroundThumbnail.Source = thumb;
@@ -1589,8 +1569,6 @@ public partial class MainWindow : Window
 
         Dialog("Quick start · Cortex Studio", panel, 530).ShowDialog();
     }
-
-    private void StudioClick(object sender, RoutedEventArgs e) => PreviewHost.Focus();
 
     private void FocusClick(object sender, RoutedEventArgs e) => SetPreviewFocus(!_focusPreview);
 

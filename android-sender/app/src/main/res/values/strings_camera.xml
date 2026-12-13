@@ -37,7 +37,5 @@
     <string name="camera_hint_paused">Your stream is paused</string>
     <string name="camera_hint_resume">Tap Go live when you are ready.</string>
     <string name="camera_hint_error">Tap the status above for connection details.</string>
-    <string name="camera_synced">Connected to Studio</string>
-    <string name="camera_private">Preview stays on your local network</string>
     <string name="camera_details">Connection details: %1$s</string>
 </resources>

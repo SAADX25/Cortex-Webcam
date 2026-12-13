@@ -55,10 +55,6 @@ if ($CubismSdkRoot) {
             Copy-Item -LiteralPath $licensePath -Destination (Join-Path $package "licenses\$licenseName") -Force
         }
     }
-    $shaderSource = Join-Path $CubismSdkRoot 'Framework/src/Rendering/D3D11/Shaders'
-    if (!(Test-Path -LiteralPath $shaderSource -PathType Container)) { throw "Missing Cubism D3D11 shaders: $shaderSource" }
-    $shaderTarget = New-Item -ItemType Directory -Path (Join-Path $package 'FrameworkShaders') -Force
-    Get-ChildItem -LiteralPath $shaderSource | Copy-Item -Destination $shaderTarget.FullName -Recurse -Force
 }
 # Include only FFmpeg components used by this pipeline and the required GPU AI runtimes.
 foreach($name in @('avcodec-63.dll','avformat-63.dll','avutil-61.dll','swresample-7.dll','onnxruntime.dll','onnxruntime_providers_shared.dll','DirectML.dll')){

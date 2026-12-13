@@ -2,7 +2,6 @@ package com.cortex.sender.ui
 
 import android.view.ContextThemeWrapper
 import android.view.View
-import android.widget.TextView
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith

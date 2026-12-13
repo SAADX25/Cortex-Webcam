@@ -10,7 +10,6 @@
 #include <future>
 #include <stop_token>
 #include <condition_variable>
-#include <atomic>
 #include <cmath>
 #include <algorithm>
 #include <cstring>
@@ -485,7 +484,7 @@ class Engine {
                     text(state.discovery, wide(detail));
                 } else {
                     std::lock_guard lock(mutex);
-                    text(state.discovery, L"Auto-connect is starting or retrying�");
+                    text(state.discovery, L"Auto-connect is starting or retrying...");
                 }
                 if (video && !video->error().empty()) {
                     failure(video->error());
@@ -620,7 +619,7 @@ public:
             controls.model = model;
         state.running = 1;
         state.outputFps = 30;
-        text(state.status, L"Starting your studio�");
+        text(state.status, L"Starting your studio...");
         worker = std::thread([this] { run(); });
     }
     ~Engine() {
@@ -669,12 +668,6 @@ public:
             break;
         case 8:
             controls.transparent = value != 0;
-            break;
-        case 9:
-            controls.videoPort = std::clamp(static_cast<int>(value), 1, 65535);
-            break;
-        case 10:
-            controls.controlPort = std::clamp(static_cast<int>(value), 1, 65535);
             break;
         case 11:
             state.error[0] = 0;

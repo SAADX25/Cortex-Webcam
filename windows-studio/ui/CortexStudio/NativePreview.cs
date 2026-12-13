@@ -1,6 +1,4 @@
-using System;
 using System.Runtime.InteropServices;
-using System.Threading;
 using System.Windows;
 using System.Windows.Interop;
 
@@ -78,7 +76,6 @@ public sealed class NativePreview : HwndHost
     public event Action<string>? EngineError;
 
     internal string ModelPath { get; set; } = "";
-    internal bool HasEngine => _engine != 0;
 
     protected override HandleRef BuildWindowCore(HandleRef parent)
     {

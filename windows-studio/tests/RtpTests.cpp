@@ -1,7 +1,6 @@
 #include "cortex/transport/H264RtpReceiver.h"
 #include <iostream>
 #include <stdexcept>
-#include <string>
 
 using namespace cortex;
 namespace {

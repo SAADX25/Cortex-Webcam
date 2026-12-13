@@ -156,10 +156,7 @@
           
           <!-- Program Bar -->
           <Grid Height="34">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-              <TextBlock Text="Camera preview" FontSize="18" FontWeight="SemiBold" Foreground="#F8FAFC" />
-              
-            </StackPanel>
+            <TextBlock Text="Camera preview" FontSize="18" FontWeight="SemiBold" Foreground="#F8FAFC" VerticalAlignment="Center" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
               <Button x:Name="RunButton" Style="{StaticResource IconButton}" Click="RunClick" ToolTip="Reconnect phone" AutomationProperties.Name="Reconnect phone">
                 <Path Data="{StaticResource RefreshIcon}" Style="{StaticResource Icon}" Width="15" Height="15" />
@@ -278,7 +275,8 @@
               <TextBlock Text="Packet gaps" Foreground="#ADBCCD" Margin="0,0,8,0" ToolTip="Missing RTP packets"/>
               <TextBlock x:Name="GapsStat" Foreground="White" FontWeight="SemiBold"/>
             </WrapPanel>
-          </Border><!-- Connection Details Expander -->
+          </Border>
+          <!-- Connection Details Expander -->
           <Expander Grid.Row="4" Header="Connection details" FontSize="11" Foreground="#93A4B8" Margin="0,10,0,0">
             <TextBlock x:Name="BottomHint" FontSize="11" Foreground="#7C8CA1" TextWrapping="Wrap" Margin="14,6,0,2" />
           </Expander>
@@ -322,7 +320,7 @@
             
             <TabControl x:Name="InspectorTabs" Grid.Row="1" SelectionChanged="InspectorSelectionChanged">
               <!-- Avatar Tab -->
-              <TabItem x:Name="AvatarTab">
+              <TabItem>
                 <TabItem.Header>
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Path Data="{StaticResource AvatarIcon}" Style="{StaticResource Icon}" Width="13" Height="13" Margin="0,0,6,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" />
@@ -341,7 +339,7 @@
                           <TextBlock x:Name="CubismModelName" Text="No model selected" FontSize="11" FontWeight="SemiBold" Foreground="#F8FAFC" />
                           <TextBlock x:Name="CubismSdkNotice" Text="Choose a model3.json file with its textures and animations." FontSize="10" Foreground="#38BDF8" TextWrapping="Wrap" Margin="0,3,0,6" />
                           <Button x:Name="ChooseCubismBtn" Content="Choose Live2D model…" Click="ChooseCubismModelClick" Height="28" FontSize="11" />
-                          <Button x:Name="LoadSampleBtn" Content="Load Anime Character (Ren)" Click="LoadRenClick" Height="28" FontSize="11" Margin="0,6,0,0" />
+                          <Button Content="Load Anime Character (Ren)" Click="LoadRenClick" Height="28" FontSize="11" Margin="0,6,0,0" />
                           <StackPanel x:Name="AvatarLoadingIndicator" Visibility="Collapsed" Margin="0,8,0,2">
                             <ProgressBar Height="4" IsIndeterminate="True" Foreground="#38BDF8" Background="#141E2F" BorderThickness="0" AutomationProperties.Name="Preparing Live2D character" />
                             <Button x:Name="CancelAvatarLoadButton" Content="Cancel loading" Click="CancelAvatarLoadClick" Height="28" FontSize="11" Margin="0,6,0,0" />
@@ -406,7 +404,7 @@
               </TabItem>
 
               <!-- Background Tab -->
-              <TabItem x:Name="BackgroundTab">
+              <TabItem>
                 <TabItem.Header>
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Path Data="{StaticResource ImageIcon}" Style="{StaticResource Icon}" Width="13" Height="13" Margin="0,0,6,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" />
@@ -423,7 +421,7 @@
                       <Button x:Name="ChromaButton" Content="Green screen" Click="ChromaClick" Margin="3,0,0,0" Height="34" />
                     </UniformGrid>
                     
-                    <Button x:Name="AiButton" Click="AiClick" Height="36" Margin="0,0,0,0">
+                    <Button x:Name="AiButton" Click="AiClick" Height="36">
                       <StackPanel Orientation="Horizontal">
                         <Path Data="{StaticResource SparkIcon}" Style="{StaticResource Icon}" Width="14" Height="14" Margin="0,0,8,0" Stroke="#00D2FF" />
                         <TextBlock Text="AI background removal" FontSize="12" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" />
@@ -442,11 +440,11 @@
                     <!-- Chroma Key Settings -->
                     <StackPanel x:Name="ChromaControls" Visibility="Collapsed" Margin="0,16,0,0">
                       <TextBlock Text="Key strength" FontSize="11" Foreground="{StaticResource Muted}" />
-                      <Slider x:Name="SimilaritySlider" Value="13" Maximum="60" ValueChanged="SimilarityChanged" AutomationProperties.Name="Chroma key strength" />
+                      <Slider Value="13" Maximum="60" ValueChanged="SimilarityChanged" AutomationProperties.Name="Chroma key strength" />
                       <TextBlock Text="Edge softness" FontSize="11" Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
-                      <Slider x:Name="SoftnessSlider" Value="10" Minimum="1" Maximum="40" ValueChanged="SoftnessChanged" AutomationProperties.Name="Edge softness" />
+                      <Slider Value="10" Minimum="1" Maximum="40" ValueChanged="SoftnessChanged" AutomationProperties.Name="Edge softness" />
                       <TextBlock Text="Spill suppression" FontSize="11" Foreground="{StaticResource Muted}" Margin="0,6,0,0" />
-                      <Slider x:Name="SpillSlider" Value="80" ValueChanged="SpillChanged" AutomationProperties.Name="Spill suppression" />
+                      <Slider Value="80" ValueChanged="SpillChanged" AutomationProperties.Name="Spill suppression" />
                     </StackPanel>
                     
                     <Border Height="1" Background="{StaticResource Line}" Margin="0,20,0,18" />
@@ -565,7 +563,7 @@
               </TabItem>
               
               <!-- Camera Output Tab -->
-              <TabItem x:Name="OutputTab">
+              <TabItem>
                 <TabItem.Header>
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Path Data="{StaticResource CameraIcon}" Style="{StaticResource Icon}" Width="13" Height="13" Margin="0,0,6,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" />

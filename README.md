@@ -20,11 +20,11 @@
    - Pure hardware pipeline using Android `Camera2` feeding MediaCodec AVC encoder directly via Surface.
    - Low-latency RTP packetization over UDP.
    - Zero-configuration automatic connection via mDNS, LAN broadcast, and handshake protocol.
-   - Full camera controls: exposure, white balance, zoom, resolution, focus, and camera flipping.
+   - Camera controls: front/rear camera switching, orientation lock (Auto/Portrait/Landscape), 30/60 fps selection, pause, and black-screen power saver.
 
 2. **[Windows Studio](windows-studio/)**
    - Native C++20 backend utilizing hardware FFmpeg D3D11VA decoding.
-   - GPU-accelerated compositing and filtering (Direct3D 11): Chroma Key, PiP (Picture-in-Picture), AI Background Matting (DirectML / RobustVideoMatting), and custom HLSL shaders.
+   - GPU-accelerated compositing and filtering (Direct3D 11): Chroma Key, PiP (Picture-in-Picture), AI Background Matting (DirectML / RobustVideoMatting), Live2D Cubism avatar with ONNX face tracking, and custom HLSL shaders.
    - DirectShow Virtual Camera integration via UnityCapture.
    - Modern WPF Desktop Studio user interface (`CortexStudio`).
 
@@ -51,8 +51,7 @@ Cortex Webcam/
 │   ├── tests/             C++ tests + fixtures
 │   ├── scripts/           Build, packaging and dependency scripts
 │   ├── third_party/       Bundled libraries
-│   ├── .deps/             Downloaded libraries (git-ignored)
-│   └── patches/           Historical patches
+│   └── .deps/             Downloaded libraries (git-ignored)
 ├── assets/                Shared avatar assets (Live2D Ren)
 ├── docs/                  Protocol and system docs
 └── dist/                  Release builds (git-ignored)
@@ -71,7 +70,7 @@ Cortex Webcam/
   ```
 
 ### Windows Studio Setup
-- **Requirements**: Windows 10/11 x64, Visual Studio C++ desktop tools, CMake 3.25+, .NET 8.0 SDK, and FFmpeg shared development libraries.
+- **Requirements**: Windows 10/11 x64, Visual Studio C++ desktop tools, CMake 3.25+, .NET 10.0 SDK, and FFmpeg shared development libraries.
 - Build instructions:
   ```powershell
   cd windows-studio

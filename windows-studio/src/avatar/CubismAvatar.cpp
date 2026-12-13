@@ -1,6 +1,5 @@
 #include "cortex/avatar/AvatarFilter.h"
 #include <stdexcept>
-#include <iostream>
 
 #ifdef CORTEX_HAS_CUBISM
 #include "gpu/GpuHelpers.h"
@@ -19,7 +18,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
-#include <limits>
 #include <vector>
 
 namespace {
@@ -447,6 +445,15 @@ public:
         bodyAngleZ.setAngle(_model, pose.bodyAngleZ, 10.0f);
 
         if (pose.cameraDriven) {
+            const auto showPart = [&](const char* id, float opacity) {
+                const auto handle = cubism::CubismFramework::GetIdManager()->GetId(id);
+                const int index = _model->GetPartIndex(handle);
+                if (index >= 0 && index < _model->GetPartCount())
+                    _model->SetPartOpacity(index, opacity);
+                const int pIndex = _model->GetParameterIndex(handle);
+                if (pIndex >= 0 && pIndex < _model->GetParameterCount())
+                    _model->SetParameterValue(pIndex, opacity);
+            };
             if (pose.armsEnabled) {
                 if (armLA.valid && armLB.valid) {
                     const auto armHaru = [&](const ArmPose& a, const MappedParam& upper,
@@ -457,17 +464,8 @@ public:
                         _model->SetParameterValue(upper.index, -1.0f + 2.0f * lift);
                         _model->SetParameterValue(lower.index, 5.0f * bend);
                         const bool raised = lift > .25f || bend > .25f;
-                        const auto show = [&](const char* id, float opacity) {
-                            const auto handle = cubism::CubismFramework::GetIdManager()->GetId(id);
-                            const int index = _model->GetPartIndex(handle);
-                            if (index >= 0 && index < _model->GetPartCount())
-                                _model->SetPartOpacity(index, opacity);
-                            const int pIndex = _model->GetParameterIndex(handle);
-                            if (pIndex >= 0 && pIndex < _model->GetParameterCount())
-                                _model->SetParameterValue(pIndex, opacity);
-                        };
-                        show(partA, raised ? 0.f : 1.f);
-                        show(partB, raised ? 1.f : 0.f);
+                        showPart(partA, raised ? 0.f : 1.f);
+                        showPart(partB, raised ? 1.f : 0.f);
                     };
                     armHaru(pose.arms.left, armLA, armLB, "Part01ArmLA001", "Part01ArmLB001");
                     armHaru(pose.arms.right, armRA, armRB, "Part01ArmRA001", "Part01ArmRB001");
@@ -521,15 +519,6 @@ public:
                 }
             } else {
                 // Arms disabled: keep natural resting arm pose
-                const auto showPart = [&](const char* id, float opacity) {
-                    const auto handle = cubism::CubismFramework::GetIdManager()->GetId(id);
-                    const int index = _model->GetPartIndex(handle);
-                    if (index >= 0 && index < _model->GetPartCount())
-                        _model->SetPartOpacity(index, opacity);
-                    const int pIndex = _model->GetParameterIndex(handle);
-                    if (pIndex >= 0 && pIndex < _model->GetParameterCount())
-                        _model->SetParameterValue(pIndex, opacity);
-                };
                 if (armLA.valid && armLB.valid) {
                     showPart("Part01ArmLA001", 1.0f);
                     showPart("Part01ArmLB001", 0.0f);

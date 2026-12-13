@@ -1,11 +1,10 @@
-using System;
 using System.Collections;
 using System.IO;
 using System.Runtime.InteropServices;
 
 namespace CortexStudio;
 
-internal readonly record struct NetworkAccessState(bool Verified, bool Allowed, string Profile);
+internal readonly record struct NetworkAccessState(bool Allowed, string Profile);
 
 internal static class NetworkAccess
 {
@@ -41,7 +40,7 @@ internal static class NetworkAccess
             var type = Type.GetTypeFromProgID("HNetCfg.FwPolicy2");
             if (type is null)
             {
-                return new(false, false, "Unavailable");
+                return new(false, "Unavailable");
             }
 
             raw = Activator.CreateInstance(type);
@@ -92,11 +91,11 @@ internal static class NetworkAccess
                 }
             }
 
-            return new(true, video && control && !blocked, profile);
+            return new(video && control && !blocked, profile);
         }
         catch
         {
-            return new(false, false, "Network access not verified");
+            return new(false, "Network access not verified");
         }
         finally
         {

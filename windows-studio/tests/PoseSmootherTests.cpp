@@ -1,5 +1,4 @@
 #include "cortex/tracking/PoseSmoother.h"
-#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <limits>

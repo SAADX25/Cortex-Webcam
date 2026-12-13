@@ -214,7 +214,6 @@ void UdpH264Source::run() noexcept {
             std::lock_guard lock(stateMutex_);
             status_.packets = stats.packets;
             status_.packetGaps = stats.gaps;
-            status_.droppedAccessUnits = stats.dropped;
         }
     } catch (const std::exception& e) {
         std::lock_guard lock(stateMutex_);

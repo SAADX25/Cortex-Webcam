@@ -27,8 +27,8 @@ Auto-connect is the default: keep Studio open or minimized on the PC and open th
 
 * `core/StreamConfig`: immutable 1920×1080 configuration; accepts only 30 or 60 fps.
 * `capture/CameraCaptureService`: foreground service, camera selection, fixed AE range, capture-session ownership, preview attachment and lifecycle. Camera control is serialized on a HandlerThread.
-* `encoding/HardwareEncoder`: hardware-only codec enumeration, capability checks, Constrained Baseline/Main H.264, surface input, zero B-frames, requested latency zero, supported CBR/VBR selection. Its drain thread copies only compressed access units before releasing codec buffers.
-* `transport/UdpStreamer`: three-access-unit queue and background UDP sender. Overflow flushes queued work, suppresses dependent frames, and requests an IDR. Cached SPS/PPS are sent before each IDR so receivers can join/recover.
+* `encoding/HardwareEncoder`: hardware-only codec enumeration, capability checks, High/Main/Constrained Baseline H.264, surface input, zero B-frames, low-latency hint (`KEY_LATENCY=1`), supported CBR/VBR selection. Its drain thread copies only compressed access units before releasing codec buffers.
+* `transport/UdpStreamer`: 8-access-unit queue and background UDP sender with burst pacing. Overflow flushes queued work, suppresses dependent frames, and requests an IDR. Cached SPS/PPS are sent before each IDR so receivers can join/recover.
 * `transport/H264Rtp`: RFC 6184 single-NAL/FU-A packetization; no raw H.264 datagrams, container, or TCP.
 * `ui/MainActivity`: permission flow, destination, stream controls, preview and black overlay. No media processing.
 
@@ -39,22 +39,16 @@ Transport and drain threads are separate so network work cannot retain MediaCode
 * RTP version 2, dynamic payload type 96, H.264, clock rate 90000 Hz.
 * RFC 6184 `packetization-mode=1`, single NAL or FU-A; maximum UDP payload 1200 bytes including the RTP header.
 * Random SSRC, initial sequence and timestamp; timestamp derived from encoder presentation time. One timestamp per access unit; marker only on its final packet.
-* SPS/PPS are carried in-band. IDR interval requested at one second. Receiver must reassemble complete access units and discard incomplete pictures after packet loss.
+* SPS/PPS are carried in-band. IDR interval requested at two seconds. Receiver must reassemble complete access units and discard incomplete pictures after packet loss.
 * Orientation uses an RFC 8285 one-byte extension (BEDE, local ID 1), quarter turns clockwise. No RTCP, retransmission, pairing, encryption, or remote keyframe feedback. mDNS and UDP readiness/heartbeat are separate control-plane modules. Network loss is recovered at subsequent IDRs; local queue overload requests an immediate IDR. Keep use to a trusted LAN.
 
-For an initial PC smoke test, open `docs/receiver.sdp` with a compatible RTP/H.264 receiver listening on port 5004. For example, with native FFmpeg tools installed on the PC:
-
-```powershell
-ffplay -protocol_whitelist file,udp,rtp -fflags nobuffer -flags low_delay -framedrop -i docs/receiver.sdp
-```
-
-Do not share port 5004 between Studio and the test player. Encoded dimensions remain 1920x1080; Studio 0.6+ applies the RTP orientation metadata to its preview and output.
+Every connection (auto-discovery or manual IP) requires completing the `CORTEX/1` or `CORTEX/2` UDP handshake with Cortex Studio before RTP video starts. Encoded dimensions remain 1920x1080; Studio 0.6+ applies the RTP orientation metadata to its preview and output.
 
 ## Capability and latency limits
 
 1080p/60 requires a normal Camera2 session advertising an AE range with upper rate 60 and a sufficient minimum encoder-surface frame duration. A fixed range is preferred; variable exposure ranges cannot guarantee fixed cadence. If regular-session 60 is unavailable, the app tries 1080p30 and displays the actual selected rate. Camera session configuration is the final check of the simultaneous preview/encoder combination. Changing rate reconnects the camera immediately.
 
-Baseline profile and `KEY_MAX_B_FRAMES=0` prevent intentional B-frame encoding. `KEY_LATENCY=0` is an optional vendor hint, not a measured latency guarantee. Hardware codec flags and supported formats are checked, but actual rate, thermals, queue depth inside the driver, and glass-to-glass latency must be measured on a phone. Exposure and resource pressure can still affect delivered cadence.
+`KEY_MAX_B_FRAMES=0` prevents intentional B-frame encoding. `KEY_LATENCY=1` is an optional vendor hint, not a measured latency guarantee. Hardware codec flags and supported formats are checked, but actual rate, thermals, queue depth inside the driver, and glass-to-glass latency must be measured on a phone. Exposure and resource pressure can still affect delivered cadence.
 
 ## Validation
 

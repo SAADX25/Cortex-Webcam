@@ -1,5 +1,4 @@
 #include "cortex/processing/VideoProcessor.h"
-#include <algorithm>
 #include <cstring>
 #include <fstream>
 #include <future>

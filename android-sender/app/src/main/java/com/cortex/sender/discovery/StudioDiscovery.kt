@@ -21,7 +21,7 @@ class StudioDiscovery(context: Context,
     private val onStatus: (String) -> Unit,
     private val onReceiver: (Long, Long) -> Unit = { _, _ -> },
 ) : Closeable {
-    private data class Endpoint(val name: String, val address: InetAddress, val port: Int, val network: Network)
+    private data class Endpoint(val address: InetAddress, val port: Int, val network: Network)
     private val app = context.applicationContext
     private val nsd = app.getSystemService(NsdManager::class.java)
     private val connectivity = app.getSystemService(ConnectivityManager::class.java)
@@ -153,7 +153,7 @@ class StudioDiscovery(context: Context,
                 val address = addresses.firstOrNull { it is Inet4Address } ?: return@post
                 fun txt(key: String) = info.attributes[key]?.toString(Charsets.UTF_8)
                 if (txt("v") == "1" && txt("codec") == "h264" && txt("transport") == "rtp" && info.port in 1..65535)
-                    handshake(Endpoint(info.serviceName, address, info.port, network), false)
+                    handshake(Endpoint(address, info.port, network), false)
             } }
         }
         resolver = resolve
@@ -174,7 +174,7 @@ class StudioDiscovery(context: Context,
             main.post {
                 if (!valid(token, network)) return@post
                 busy = false
-                if (address != null) handshake(Endpoint("Direct", address, controlPort, network), false)
+                if (address != null) handshake(Endpoint(address, controlPort, network), false)
             }
         }
     }
@@ -201,7 +201,7 @@ class StudioDiscovery(context: Context,
                         try {
                             udp.receive(reply)
                             if (reply.port == controlPort && String(reply.data, 0, reply.length, Charsets.US_ASCII).trim() == "CORTEX/1 OFFER $nonce")
-                                return@runCatching Endpoint("LAN discovery", reply.address, reply.port, network)
+                                return@runCatching Endpoint(reply.address, reply.port, network)
                         } catch (_: SocketTimeoutException) { }
                     }
                     null

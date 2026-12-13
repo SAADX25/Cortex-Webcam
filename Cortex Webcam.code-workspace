@@ -20,8 +20,6 @@
 			"app/build": true,
 			"ui/*/bin": true,
 			"ui/*/obj": true,
-			"Tests/bin": true,
-			"Tests/obj": true,
 			// Android / Gradle caches
 			".gradle": true,
 			".gradle-user": true,

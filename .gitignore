@@ -1,11 +1,9 @@
 # Build & Distribution outputs
 dist/
-build/
 build*/
 
 # Dependencies
 .deps/
-windows-studio/.deps/
 
 # IDE & Editor files
 .vs/
@@ -20,6 +18,7 @@ windows-studio/.deps/
 .gradle/
 .gradle-user/
 .android/
+.kotlin/
 **/build/
 local.properties
 *.apk

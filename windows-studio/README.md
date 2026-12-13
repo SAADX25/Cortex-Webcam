@@ -46,12 +46,11 @@ include/cortex/
   output/UnityCameraOutput.h         Virtual camera output
   ui/StudioBridge.h                  Native API consumed by the WPF UI
 src/                               Implementations in matching layers (gpu/GpuHelpers.h is internal)
-apps/                              receiver_main.cpp / motion_main.cpp executables
+apps/                              receiver_main.cpp console receiver executable
 ui/                                WPF desktop app (CortexStudio) and layout tests
 shaders/                           HLSL pipeline and generated shader headers
 third_party/                       Bundled libraries (UnityCapture, MediaPipe, OpenSeeFace licenses)
 .deps/                             Downloaded libraries (FFmpeg, ONNX Runtime, Cubism, models) - git-ignored
-patches/                           Historical avatar patches
 tests/                             Unit and integration tests
 scripts/SmokeTest.ps1               Actual GPU loopback decode test
 docs/usb-source-contract.md         Next source adapter requirements
@@ -91,10 +90,10 @@ Each render tick pulls a snapshot: background first, optional inset second. Sele
 * IPv4 UDP; RTP version 2; payload type 96; H.264/90000; packetization mode 1.
 * Handles single NAL, FU-A and STAP-A. Android uses single NAL/FU-A, 1200-byte RTP datagrams, in-band SPS/PPS, no B pictures, and final-packet access-unit markers.
 * RTP header extensions, CSRCs and padding are bounds-checked. Datagrams above 2048 bytes, malformed headers and unexpected payload types are rejected.
-* Reordering is bounded to a 64-packet sequence window and an 8 ms wait by default. Missing sequence numbers invalidate incomplete pictures and dependent frames until a complete IDR with cached SPS/PPS arrives. The decoder is flushed on recovery.
+* Reordering is bounded to a 1024-packet sequence window and a 20 ms wait by default. Missing sequence numbers invalidate incomplete pictures and dependent frames until a complete IDR with cached SPS/PPS arrives. The decoder is flushed on recovery.
 * Corrupt decoded pictures/invalid bitstreams also re-enter IDR recovery. Unsupported hardware formats/device failures fail explicitly.
 * Sequence and timestamp wrap are handled. A new SSRC is accepted after two seconds without an accepted packet from the current SSRC, clearing previous codec configuration. This accommodates sender restarts without bouncing between two active senders.
-* Access-unit assembly is capped at 4 MiB; oversized frames are discarded. The OS receive buffer is requested at 256 KiB, the receive worker polls shutdown every 5 ms, and sources publish only their latest frame. There is no unbounded media queue. OS scheduling and hardware calls can exceed these requested intervals.
+* Access-unit assembly is capped at 4 MiB; oversized frames are discarded. The OS receive buffer is requested at 4 MiB, the receive worker polls shutdown every 5 ms, and sources publish only their latest frame. There is no unbounded media queue. OS scheduling and hardware calls can exceed these requested intervals.
 
 The current receive worker performs hardware decode submission synchronously, so GPU startup/stalls can cause socket loss rather than create an application backlog. Recovery waits for the next IDR (Android requests a one-second interval). Receiver feedback/keyframe requests, retransmission, RTCP, adaptive buffering, audio, HEVC and multi-phone sessions are outside this increment.
 

@@ -4,17 +4,16 @@ import android.graphics.*
 import android.graphics.drawable.Drawable
 
 /** Small consistent vector icons; no font glyphs or bitmap assets. */
-class CameraIcon(private val symbol: Symbol) : Drawable() {
-    enum class Symbol { CAMERA, FLIP, PAUSE, PLAY, MOON, SETTINGS, WIFI, AUTO, PORTRAIT, LANDSCAPE, SPEED }
+class CameraIcon(symbol: Symbol) : Drawable() {
+    enum class Symbol { FLIP, PAUSE, PLAY, MOON, SETTINGS, WIFI, AUTO, PORTRAIT, LANDSCAPE, SPEED }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.WHITE;style=Paint.Style.STROKE;strokeWidth=1.8f;strokeCap=Paint.Cap.ROUND;strokeJoin=Paint.Join.ROUND }
     private val paths = mutableListOf<Path>()
     init {
         fun path(vararg points: Float) { paths+=Path().apply { moveTo(points[0],points[1]);var i=2;while(i<points.size){lineTo(points[i],points[i+1]);i+=2} } }
         when(symbol) {
-            Symbol.CAMERA,Symbol.FLIP -> {
+            Symbol.FLIP -> {
                 paths+=Path().apply { moveTo(3f,7f);lineTo(7f,7f);lineTo(9f,4f);lineTo(15f,4f);lineTo(17f,7f);lineTo(21f,7f);lineTo(21f,20f);lineTo(3f,20f);close() }
-                if(symbol==Symbol.CAMERA)paths+=Path().apply { addCircle(12f,13f,3.6f,Path.Direction.CW) }
-                else { paths+=Path().apply { addArc(RectF(7f,9f,17f,18f),205f,245f) };path(7f,14f,7f,10f,11f,10f);path(17f,13f,17f,17f,13f,17f) }
+                paths+=Path().apply { addArc(RectF(7f,9f,17f,18f),205f,245f) };path(7f,14f,7f,10f,11f,10f);path(17f,13f,17f,17f,13f,17f)
             }
             Symbol.PAUSE -> { path(9f,6f,9f,18f);path(15f,6f,15f,18f) }
             Symbol.SPEED -> {

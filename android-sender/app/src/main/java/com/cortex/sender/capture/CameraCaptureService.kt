@@ -12,7 +12,6 @@ import android.os.*
 import android.util.Range
 import android.util.Size
 import android.view.Surface
-import android.view.SurfaceHolder
 import android.graphics.SurfaceTexture
 import com.cortex.sender.core.StreamConfig
 import com.cortex.sender.encoding.HardwareEncoder
@@ -91,10 +90,10 @@ class CameraCaptureService : Service() {
             onReady = { settings ->
                 pendingAutomatic = settings
                 if (!isActive) {
-                    if (isForeground) start(settings, automatic = true)
+                    if (isForeground) start(settings)
                     else onAutoReady?.invoke(settings)
                 } else if (actualFps != settings.fps) {
-                    start(settings, automatic = true)
+                    start(settings)
                 }
             },
             onLost = {
@@ -150,20 +149,18 @@ class CameraCaptureService : Service() {
         discoveryEnabled = true
         discovery.start(fps, preferCbr, target, controlPort)
     }
-    fun disableDiscovery(stopAutomatic: Boolean = true) {
+    fun disableDiscovery() {
         cancelRecovery()
         discoveryEnabled = false
         pendingAutomatic = null
         discovery.stop()
-        if (!stopAutomatic) automaticStream = false
-        else if (automaticStream) stop()
+        if (automaticStream) stop()
     }
-    fun start(config: StreamConfig, automatic: Boolean = false) {
+    fun start(config: StreamConfig) {
         cancelRecovery()
         pendingAutomatic = null
         receiverFrames = 0; lastReceiverFrames = -1; receiverProgressAt = 0
-        automaticStream = automatic
-        if (!automatic) { discoveryEnabled = false; discovery.stop() }
+        automaticStream = true
         cameraHandler.post {
             restartPipeline(config)
         }

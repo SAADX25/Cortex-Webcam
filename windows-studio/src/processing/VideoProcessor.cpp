@@ -198,9 +198,6 @@ void VideoProcessor::setOutputSize(uint32_t width, uint32_t height) {
         s.gpu->device->CreateRenderTargetView(s.exported.texture.Get(), nullptr, &s.exportView),
         "Export target resize");
 }
-const FilterSettings& VideoProcessor::settings() const {
-    return impl_->settings;
-}
 std::string VideoProcessor::avatarTrackingStatus() const {
     return impl_->trackingStatus;
 }
@@ -509,23 +506,29 @@ GpuImage VideoProcessor::render(const SceneSnapshot& scene, FramePtr backgroundV
             // A cached or missing face must not suppress the independent body worker.
             // Each adaptive filter advances only on its own new inference sample.
             AvatarPose bodyPose = s.smoothedBodyPose;
-            if (bodyFound) {
-                if (!s.wasBodyTracking)
-                    s.bodyPoseFilter.reset(s.smoothedBodyPose);
-                if (bodySampleAt != s.lastBodySample) {
-                    const float bodyDt = s.lastBodySample.time_since_epoch().count()
-                                             ? std::clamp(std::chrono::duration<float>(
-                                                              bodySampleAt - s.lastBodySample).count(),
-                                                          .001f, .5f)
-                                             : 1.f / 30;
-                    bodyPose = s.bodyPoseFilter.update(bodyTarget, bodyDt,
-                                                       s.settings.avatarSmoothing);
+            if (s.settings.avatarArms) {
+                if (bodyFound) {
+                    if (!s.wasBodyTracking)
+                        s.bodyPoseFilter.reset(s.smoothedBodyPose);
+                    if (bodySampleAt != s.lastBodySample) {
+                        const float bodyDt =
+                            s.lastBodySample.time_since_epoch().count()
+                                ? std::clamp(std::chrono::duration<float>(
+                                                 bodySampleAt - s.lastBodySample)
+                                                 .count(),
+                                             .001f, .5f)
+                                : 1.f / 30;
+                        bodyPose = s.bodyPoseFilter.update(bodyTarget, bodyDt,
+                                                           s.settings.avatarSmoothing);
+                    }
+                } else {
+                    // No fresh phone/body sample: keep easing toward neutral on render ticks.
+                    if (s.wasBodyTracking)
+                        s.bodyPoseFilter.reset(s.smoothedBodyPose);
+                    bodyPose = s.bodyPoseFilter.update(bodyTarget, dt, s.settings.avatarSmoothing);
                 }
             } else {
-                // No fresh phone/body sample: keep easing toward neutral on render ticks.
-                if (s.wasBodyTracking)
-                    s.bodyPoseFilter.reset(s.smoothedBodyPose);
-                bodyPose = s.bodyPoseFilter.update(bodyTarget, dt, s.settings.avatarSmoothing);
+                bodyPose = {};
             }
             s.lastBodySample = bodyFound ? bodySampleAt : std::chrono::steady_clock::time_point{};
             s.wasBodyTracking = bodyFound;

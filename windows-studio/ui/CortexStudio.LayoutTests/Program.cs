@@ -1,5 +1,5 @@
-using System.Reflection;
 using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -92,7 +92,6 @@ internal static class Program
             Check(!((ComboBox)window.FindName("AvatarMotionChoice")).IsEnabled,
                   "Camera tracking must not enable prerecorded motion selection");
             var modelCard = (FrameworkElement)window.FindName("CubismModelCard");
-            var detailsPanel = (FrameworkElement)window.FindName("AvatarDetailsPanel");
             Check(window.FindName("AvatarTestBtn") is null && modelCard is not null &&
                   window.FindName("ChooseCubismBtn") is Button,
                   "Live2D model controls must be available without a GPU test avatar");

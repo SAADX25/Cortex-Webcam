@@ -26,7 +26,6 @@ struct FilterSettings {
     bool backgroundFit{false};
     float background[3]{0.04f, 0.04f, 0.04f};
 };
-class RvmMatting;
 class VideoProcessor {
 public:
     VideoProcessor(std::shared_ptr<GpuDevice>, uint32_t width = 1920, uint32_t height = 1080);
@@ -46,7 +45,6 @@ public:
     GpuImage exportFrame(bool preserveAlpha = false, bool bottomUp = false,
                          uint32_t outWidth = 0,
                          uint32_t outHeight = 0);  // Straight RGBA or flattened opaque black.
-    const FilterSettings& settings() const;
     std::string avatarTrackingStatus() const;
 
 private:

@@ -6,7 +6,7 @@ namespace cortex {
 struct SourceStatus {
     enum class State { Stopped, Starting, Running, Failed } state{State::Stopped};
     std::string detail;
-    uint64_t decodedFrames{}, packets{}, packetGaps{}, droppedAccessUnits{}, decodeErrors{};
+    uint64_t decodedFrames{}, packets{}, packetGaps{}, decodeErrors{};
 };
 class IVideoSource {
 public:

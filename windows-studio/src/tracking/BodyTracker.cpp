@@ -2,7 +2,6 @@
 // See third_party/MediaPipePose/LICENSE and README.md for pinned model provenance.
 #include "cortex/tracking/BodyTracker.h"
 #include "cortex/tracking/HandVisibilityGate.h"
-#include "cortex/tracking/HandTracker.h"
 #include "cortex/tracking/HandIdentityTracker.h"
 #include <algorithm>
 #include <array>

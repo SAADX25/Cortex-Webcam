@@ -1,7 +1,6 @@
 #include "cortex/processing/VideoProcessor.h"
 #include <wincodec.h>
 #include "cortex/tracking/BodyTracker.h"
-#include "cortex/tracking/HeadPose.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>

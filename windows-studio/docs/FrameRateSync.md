@@ -24,6 +24,6 @@ New phones fall back to CORTEX/1 for older PCs. New PCs accept older phones but 
 - `handshake_tests`: validation, lease contention, command acknowledgements and legacy compatibility.
 - `studio_autoconnect_tests`: UDP integration covering requests, acknowledgement, phone-side changes, command retirement and capability fallback.
 - Android `HandshakeProtocolTest`: matching v2 messages and rejection of unrelated or malformed commands.
-- `CortexStudio.LayoutTests`: four window sizes, focus/tab state, sync feedback presence and the 3320-byte managed/native state ABI.
+- `CortexStudio.LayoutTests`: four window sizes, focus/tab state, sync feedback presence and the 3576-byte managed/native state ABI.
 
 Changing camera FPS briefly reopens the capture pipeline. It does not guarantee that processing, especially AI matting, delivers the same measured FPS. Physical-device acceptance requires the updated APK; a passing protocol test alone is not a hardware-camera test.

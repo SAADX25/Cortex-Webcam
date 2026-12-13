@@ -756,6 +756,7 @@ public:
             lastTimestamp_ = frame.sourceTimestamp90k;
             try {
                 auto image = capture(frame);
+                bool notifyBody = false;
                 {
                     std::lock_guard lock(mutex_);
                     image.generation = inputGeneration_;
@@ -764,11 +765,13 @@ public:
                     if (bodyEnabled_ && now >= nextBodySubmit_) {
                         pendingBody_ = *pending_;
                         nextBodySubmit_ = now + std::chrono::milliseconds(25);
+                        notifyBody = true;
                     }
                 }
                 wake_
                     .notify_one();  // One pending image: inference never builds an unbounded queue.
-                bodyWake_.notify_one();
+                if (notifyBody)
+                    bodyWake_.notify_one();
             } catch (const std::exception& error) {
                 std::lock_guard lock(mutex_);
                 result_ = {};

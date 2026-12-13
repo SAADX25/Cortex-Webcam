@@ -49,18 +49,17 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private val arabic get() = resources.configuration.locales[0].language == "ar"
     private fun t(en: String, ar: String) = if (arabic) ar else en
     private fun dp(value: Int) = (resources.displayMetrics.density * value).toInt()
-    private fun shape(color: Int, radius: Int = 16, stroke: Int = 0) = GradientDrawable().apply {
+    private fun shape(color: Int, radius: Int = 16) = GradientDrawable().apply {
         setColor(color); cornerRadius = dp(radius).toFloat()
-        if (stroke != 0) setStroke(dp(1), stroke)
     }
     private fun text(value: String, size: Float = 14f, color: Int = Color.WHITE, bold: Boolean = false) = TextView(this).apply {
         text = value; textSize = size; setTextColor(color); includeFontPadding = false
         if (bold) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     }
-    private fun button(value: String, primary: Boolean = false, action: () -> Unit) = Button(this).apply {
+    private fun button(value: String, action: () -> Unit) = Button(this).apply {
         text = value; textSize = 14f; isAllCaps = false; minHeight = dp(48); minimumHeight = dp(48)
-        setTextColor(if (primary) Color.rgb(10, 25, 45) else Color.rgb(226, 236, 249))
-        background = RippleDrawable(ColorStateList.valueOf(0x337faaff), shape(if (primary) accent else 0xff1c2b3f.toInt(), 12), null)
+        setTextColor(Color.rgb(10, 25, 45))
+        background = RippleDrawable(ColorStateList.valueOf(0x337faaff), shape(accent, 12), null)
         elevation = 0f; setPadding(dp(16), dp(6), dp(16), dp(6)); setOnClickListener { action() }
     }
     private fun LinearLayout.space(height: Int) { addView(View(this@MainActivity), LinearLayout.LayoutParams(1, dp(height))) }
@@ -96,8 +95,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = getPreferences(0)
-        // Migrate old builds to auto-connect and VBR default for sharper video quality.
-        if (prefs.getInt("uiVersion", 0) < 4) prefs.edit().putInt("uiVersion", 4).putBoolean("automatic", true).putBoolean("cbr", false).apply()
+        // Migrate old builds to VBR default for sharper video quality.
+        if (prefs.getInt("uiVersion", 0) < 4) prefs.edit().putInt("uiVersion", 4).putBoolean("cbr", false).apply()
         rate = prefs.getInt("rate", 30); cbr = prefs.getBoolean("cbr", false)
         orientationMode = prefs.getInt("orientationMode", 0)
         if(Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && !prefs.getBoolean("notificationAsked",false)){
@@ -195,7 +194,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
     private fun beginStream(settings: StreamConfig) {
         if (!visible || paused) return
-        try { startForegroundService(Intent(this, CameraCaptureService::class.java)); service?.start(settings, automatic = true) }
+        try { startForegroundService(Intent(this, CameraCaptureService::class.java)); service?.start(settings) }
         catch (e: Exception) { renderStatus("Error: ${e.message}") }
     }
     private fun connectionDialog() {
@@ -213,7 +212,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         automatic.setOnCheckedChangeListener { _, _ -> enabled() }; enabled(); content.space(15)
         val bitrate = Switch(this).apply { text = t("Stable bitrate (CBR)", "معدل بيانات ثابت CBR"); isChecked = cbr; setTextColor(Color.WHITE) }
         content.add(bitrate); content.space(16)
-        content.add(button(t("Save & reconnect", "حفظ وإعادة الاتصال"), true) {
+        content.add(button(t("Save & reconnect", "حفظ وإعادة الاتصال")) {
             val parsed = port.text.toString().toIntOrNull()
             if (!automatic.isChecked && (address.text.isBlank() || parsed == null || parsed !in 1..65535)) {
                 address.error = t("Enter a valid PC address and connection port", "أدخل عنوان الكمبيوتر ومنفذ الاتصال الصحيح"); return@button
@@ -224,7 +223,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             paused = false; dialog.dismiss(); connect()
         }, 50)
         dialog.setContentView(ScrollView(this).apply { addView(content); isFillViewport=false }); dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-        dialog.window?.setLayout(minOf(resources.displayMetrics.widthPixels - dp(32), dp(440)), minOf(resources.displayMetrics.heightPixels - dp(72), dp(520))); dialog.show()
+        dialog.show()
         dialog.window?.setLayout(minOf(resources.displayMetrics.widthPixels - dp(32), dp(440)), minOf(resources.displayMetrics.heightPixels - dp(72), dp(520)))
     }
     private fun setSaver(enabled: Boolean) {

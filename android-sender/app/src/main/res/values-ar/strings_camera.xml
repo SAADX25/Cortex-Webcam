@@ -37,7 +37,5 @@
     <string name="camera_hint_paused">البث متوقف مؤقتاً</string>
     <string name="camera_hint_resume">اضغط بدء البث عندما تكون جاهزاً.</string>
     <string name="camera_hint_error">اضغط الحالة في الأعلى لعرض تفاصيل الاتصال.</string>
-    <string name="camera_synced">متصل بالاستوديو</string>
-    <string name="camera_private">تُنقل المعاينة عبر شبكتك المحلية</string>
     <string name="camera_details">تفاصيل الاتصال: %1$s</string>
 </resources>

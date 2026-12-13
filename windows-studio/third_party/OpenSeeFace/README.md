@@ -2,7 +2,7 @@
 
 Cortex uses the official OpenSeeFace MobileNetV3 detector, quality 66-landmark
 model 3 (model 1 fallback), and the dedicated 32-pixel pupil localization model.
-The tensor decoding in `src/filters/FaceTracker.cpp` follows the BSD-2-Clause reference tracker.
+The tensor decoding in `src/tracking/FaceTracker.cpp` follows the BSD-2-Clause reference tracker.
 Copyright (c) 2019 Emiliana. See LICENSE.
 
 Source: https://github.com/emilianavt/OpenSeeFace

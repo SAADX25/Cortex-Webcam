@@ -3,7 +3,6 @@
 #include <windows.h>
 #include <windns.h>
 #include "cortex/discovery/StudioDiscovery.h"
-#include "cortex/discovery/HandshakeProtocol.h"
 #include <thread>
 #include <atomic>
 #include <mutex>

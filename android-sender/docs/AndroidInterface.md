@@ -1,4 +1,4 @@
-# Phone studio interface (0.10.0)
+# Phone studio interface (0.10.1)
 
 The Android interface uses native Views and vector icons. No web view, remote assets or new runtime dependencies are required.
 
@@ -22,4 +22,4 @@ Run `testQualityUnitTest assembleQuality lintQuality`, then `assembleRelease` fo
 
 Native Android rendering tests write static, camera-free review images to `app/build/ui-review`. These images validate UI appearance; they do not verify physical-device camera output. A device was not connected through ADB during this release's verification.
 
-Install the signed 0.10.0 APK over the existing app. The Windows 0.8.1 synchronization protocol is unchanged. Camera frame-rate availability still depends on the physical camera.
+Install the signed 0.10.1 APK over the existing app. The Windows 0.8.1 synchronization protocol is unchanged. Camera frame-rate availability still depends on the physical camera.
